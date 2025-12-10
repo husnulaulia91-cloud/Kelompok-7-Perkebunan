@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deteksi Penyakit Tanaman Perkebunan & Kebutuhan Pupuk</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #e8f5e9;
+        margin: 0;
+        padding: 20px;
+        color: #1b5e20;
+    }
+
+    .container {
+        max-width: 900px;
+        margin: auto;
+        background: #ffffff;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0px 0px 20px rgba(0,0,0,0.1);
+        border: 2px solid #66bb6a;
+    }
+
+    h1 {
+        text-align: center;
+        color: #2e7d32;
+        margin-bottom: 20px;
+    }
+
+    select, input {
+        width: 100%;
+        padding: 12px;
+        margin-top: 10px;
+        border-radius: 10px;
+        border: 2px solid #81c784;
+    }
+
+    button {
+        width: 100%;
+        padding: 15px;
+        background: #43a047;
+        color: white;
+        font-size: 18px;
+        margin-top: 20px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+    button:hover {
+        background: #2e7d32;
+    }
+
+    .result {
+        margin-top: 25px;
+        padding: 20px;
+        background: #f1f8e9;
+        border-left: 5px solid #66bb6a;
+        border-radius: 10px;
+    }
+</style>
+
+</head>
+<body>
+
+<div class="container">
+    <h1>🌿 Deteksi Penyakit Tanaman Perkebunan & Kebutuhan Pupuk</h1>
+
+    <!-- Jenis Tanaman -->
+    <label><b>Pilih Tanaman Perkebunan</b></label>
+    <select id="tanaman">
+        <option value="">-- Pilih Tanaman --</option>
+        <option value="kakao">Kakao</option>
+        <option value="sawit">Kelapa Sawit</option>
+        <option value="karet">Karet</option>
+        <option value="kopi">Kopi</option>
+        <option value="teh">Teh</option>
+        <option value="tebu">Tebu</option>
+        <option value="tembakau">Tembakau</option>
+    </select>
+
+    <!-- Kondisi tanaman -->
+    <label><b>Pilih Kondisi Tanaman</b></label>
+    <select id="kondisi">
+        <option value="">-- Pilih Kondisi Tanaman --</option>
+
+        <!-- Kondisi umum -->
+        <option value="daun_bercak">Daun bercak / bercak coklat</option>
+        <option value="busuk_batang">Batang busuk / pangkal busuk</option>
+        <option value="daun_gugur">Daun cepat gugur</option>
+        <option value="akar_busuk">Akar busuk</option>
+        <option value="buah_busuk">Buah busuk</option>
+        <option value="karat_daun">Daun berkarat / kuning jingga</option>
+        <option value="jamur_putih">Jamur putih / kapas</option>
+        <option value="benang_jamur">Benang jamur warna pink / upas</option>
+        <option value="layu">Tanaman layu tiba-tiba</option>
+    </select>
+
+    <!-- Luas lahan -->
+    <label><b>Pilih Luas Lahan (1–10 Ha)</b></label>
+    <select id="lahan">
+        <option value="">-- Pilih Luas Lahan --</option>
+        <script>
+            for(let i=1;i<=10;i++){
+                document.write(`<option value="${i}">${i} Hektar</option>`);
+            }
+        </script>
+    </select>
+
+    <!-- Tombol -->
+    <button onclick="deteksiPenyakit()">Deteksi Sekarang</button>
+
+    <!-- Hasil -->
+    <div class="result" id="hasil"></div>
+</div>
+
+<script>
+function deteksiPenyakit() {
+    const tanaman = document.getElementById("tanaman").value;
+    const kondisi = document.getElementById("kondisi").value;
+    const lahan = document.getElementById("lahan").value;
+    let hasil = "";
+    let penyakit = "";
+    let pupuk = lahan * 200; // contoh: 200 kg per hektar
+
+    // DATABASE PENYAKIT
+    const data = {
+        kakao: {
+            daun_bercak: "VSD, Bercak Daun, Serangan Phytophthora",
+            buah_busuk: "Busuk Buah (Phytophthora palmivora)",
+            benang_jamur: "Jamur Upas",
+            akar_busuk: "Akar Putih",
+            busuk_batang: "Cancer Batang"
+        },
+        sawit: {
+            akar_busuk: "Ganoderma / Busuk Pangkal Batang",
+            daun_bercak: "Leaf Spot",
+            benang_jamur: "Antraknosa"
+        },
+        karet: {
+            benang_jamur: "Jamur Upas (Pink Disease)",
+            daun_bercak: "Gugur Daun Oidium / Colletotrichum / Corynespora",
+            akar_busuk: "Akar Putih"
+        },
+        kopi: {
+            karat_daun: "Karat Daun Kopi (Hemileia vastatrix)",
+            akar_busuk: "Jamur Akar (Fomes noxius)",
+            daun_bercak: "Antraknosa / Berry Disease"
+        },
+        teh: {
+            daun_bercak: "Grey Blight",
+            karat_daun: "Red Rust",
+            benang_jamur: "Blister Blight"
+        },
+        tebu: {
+            daun_bercak: "Penyakit Tepung (Powdery Mildew)",
+            busuk_batang: "Lodoh / Busuk Pangkal Batang"
+        },
+        tembakau: {
+            layu: "Layu Fusarium",
+            daun_bercak: "Busuk Daun"
+        }
+    };
+
+    // Logika deteksi
+    if (tanaman && kondisi) {
+        penyakit = data[tanaman][kondisi] || "Penyakit belum teridentifikasi secara spesifik";
+    }
+
+    // Output
+    hasil = `
+        <h3>🔍 Hasil Deteksi</h3>
+        <p><b>Tanaman:</b> ${tanaman.toUpperCase()}</p>
+        <p><b>Kondisi:</b> ${kondisi.replace("_"," ")}</p>
+        <p><b>Penyakit Terdeteksi:</b> ${penyakit}</p>
+        <hr>
+        <h3>🌱 Perhitungan Kebutuhan Pupuk</h3>
+        <p><b>Luas Lahan:</b> ${lahan} hektar</p>
+        <p><b>Kebutuhan Pupuk:</b> ${pupuk} kg</p>
+        <small>*Standar: 200 kg/ha dapat kamu ubah sesuai kebutuhan.</small>
+    `;
+
+    document.getElementById("hasil").innerHTML = hasil;
+}
+</script>
+
+</body>
+</html>
